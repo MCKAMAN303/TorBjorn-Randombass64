@@ -1,1 +1,21 @@
-
+name: Build Torbjorn Randombass64 VST3
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: 8.0.6
+          path: _juce
+      - run: cmake -S . -B build -A x64 "-DJUCE_SOURCE_DIR=${{ github.workspace }}/_juce"
+      - run: cmake --build build --config Release --target TorbjornRandombass64_VST3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Torbjorn-Randombass64-Windows-VST3
+          path: build/TorbjornRandombass64_artefacts/Release/VST3/
+          if-no-files-found: error
